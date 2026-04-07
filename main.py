@@ -114,10 +114,10 @@ async def chat_completions(request: ChatCompletionRequest, api_key: str = Depend
     # Tracking bộ đếm (cập nhật background async)
     await keys_collection.update_one({"key": api_key}, {"$inc": {"requests_count": 1}})
     
-    async with httpx.AsyncClient() as client:
-        try:
-            if request.stream:
-                async def stream_generator():
+    if request.stream:
+        async def stream_generator():
+            async with httpx.AsyncClient() as client:
+                try:
                     async with client.stream("POST", OLLAMA_URL, json=payload, timeout=60.0) as response:
                         if response.status_code != 200:
                             yield f"data: {json.dumps({'error': 'Lỗi nội bộ từ máy chủ xử lý đồ họa Vincode'})}\n\n"
@@ -140,9 +140,13 @@ async def chat_completions(request: ChatCompletionRequest, api_key: str = Depend
                                 except json.JSONDecodeError:
                                     pass
                         yield "data: [DONE]\n\n"
-                
-                return StreamingResponse(stream_generator(), media_type="text/event-stream")
-            else:
+                except Exception as e:
+                    yield f"data: {json.dumps({'error': str(e)})}\n\n"
+        
+        return StreamingResponse(stream_generator(), media_type="text/event-stream")
+    else:
+        async with httpx.AsyncClient() as client:
+            try:
                 response = await client.post(OLLAMA_URL, json=payload, timeout=120.0)
                 response.raise_for_status()
                 data = response.json()
@@ -160,11 +164,10 @@ async def chat_completions(request: ChatCompletionRequest, api_key: str = Depend
                         "finish_reason": "stop"
                     }]
                 }
-                
-        except httpx.ConnectError:
-            raise HTTPException(status_code=503, detail=f"Không thể kết nối đến Ollama module của Vincode Hệ thống.")
-        except Exception as e:
-             raise HTTPException(status_code=500, detail=str(e))
+            except httpx.ConnectError:
+                raise HTTPException(status_code=503, detail=f"Không thể kết nối đến Ollama module của Vincode Hệ thống.")
+            except Exception as e:
+                 raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
     print(f"🚀 Vincode API Gateway đang khởi chạy tại cổng {API_PORT}...")
