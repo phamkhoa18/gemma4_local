@@ -17,7 +17,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 load_dotenv()
 
 API_HOST = os.getenv("API_HOST", "0.0.0.0")
-API_PORT = int(os.getenv("API_PORT", 8000))
+API_PORT = int(os.getenv("API_PORT", 9000))
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/chat")
 DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "gemma:2b")
 ENVIRONMENT = os.getenv("ENVIRONMENT", "production")

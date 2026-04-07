@@ -20,7 +20,7 @@ Upload thư mục project này lên máy chủ Ubuntu của bạn thông qua SFT
 Đổi thông số cổng mạng hoặc tên model tuỳ thích. File `.env` mặc định như sau:
 ```env
 API_HOST=0.0.0.0
-API_PORT=8000
+API_PORT=9000
 OLLAMA_URL=http://localhost:11434/api/chat
 DEFAULT_MODEL=gemma:2b
 ENVIRONMENT=production
@@ -43,9 +43,9 @@ source venv/bin/activate
 nohup python main.py > server.log 2>&1 &
 ```
 
-> **🔥 Lưu ý Firewall**: Lên bảng điều khiển Cloud / VPS của bạn (hoặc dùng ufw) để mở port `8000`.
+> **🔥 Lưu ý Firewall**: Lên bảng điều khiển Cloud / VPS của bạn (hoặc dùng ufw) để mở port `9000`.
 > ```bash
-> sudo ufw allow 8000
+> sudo ufw allow 9000
 > ```
 
 ---
@@ -53,7 +53,7 @@ nohup python main.py > server.log 2>&1 &
 ## 🔌 Hướng Dẫn Sử Dụng API
 
 ### 1. Bảng Điều Khiển (Dashboard)
-Truy cập qua trình duyệt: `http://<IP-MÁY-CHỦ>:8000`
+Truy cập qua trình duyệt: `http://<IP-MÁY-CHỦ>:9000`
 - Ở đây bạn bấm **Tạo API Key Mới**.
 - Có thể nhắn tin trực tiếp để kiểm tra tốc độ trả lời của Gemma.
 
