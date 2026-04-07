@@ -24,7 +24,24 @@ ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
 MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
 DB_NAME = os.getenv("DB_NAME", "vincode_ai")
 
-app = FastAPI(title="Vincode AI Gateway", version="2.0.0")
+app = FastAPI(
+    title="Vincode AI Gateway",
+    description="""
+Giao diện Lập trình Ứng dụng (API) chính thức của **Vincode Hệ thống**.
+Hệ thống này cung cấp một API tương thích 100% với chuẩn OpenAI, 
+cho phép bạn kết nối trực tiếp với **Local LLM model** cực kỳ mượt mà.
+
+### Tính năng chính yếu:
+- Cấp quyền bảo mật (`Bearer Token`) qua `/api/generate-key`.
+- Tương thích OpenAI Format trên Endpoint `/v1/chat/completions`.
+- Hỗ trợ Event Streams (SSE) trả lời từng chữ giống hệt luồng ChatGPT.
+    """,
+    version="2.0.0",
+    contact={
+        "name": "Vincode Support Team",
+        "url": "https://vincode.vn",
+    },
+)
 
 # Setup MongoDB
 client = AsyncIOMotorClient(MONGODB_URI)
