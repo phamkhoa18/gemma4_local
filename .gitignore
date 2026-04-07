@@ -1,0 +1,8 @@
+# Lệnh cho Git không theo dõi các file không cần thiết
+venv/
+__pycache__/
+*.pyc
+.env
+*.log
+apikeys.db
+.DS_Store

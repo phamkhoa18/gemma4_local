@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vincode AI - API Gateway</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .vincode-gradient { 
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); 
+        }
+        .vincode-text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(90deg, #2563eb, #7c3aed);
+        }
+        .loader {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 2px solid #fff;
+            width: 18px;
+            height: 18px;
+            animation: spin 0.8s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .msg-assistant {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #1e293b;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+        }
+        .msg-user {
+            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgb(37 99 235 / 0.2);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-12 px-4 selection:bg-indigo-100 selection:text-indigo-900">
+
+    <div class="max-w-3xl w-full flex flex-col gap-8">
+        <!-- Header -->
+        <div class="text-center space-y-3">
+            <div class="inline-block px-3 py-1 bg-indigo-50 border border-indigo-100 rounded-full text-indigo-600 text-xs font-semibold tracking-wider uppercase mb-2 shadow-sm">
+                Powered by Vincode
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight vincode-text-gradient bg-clip-text">
+                Vincode AI Gateway
+            </h1>
+            <p class="text-slate-500 font-medium">Hệ thống phân phối API Local LLM tinh gọn, tốc độ cao.</p>
+        </div>
+
+        <!-- Cấp phát API Key -->
+        <div class="bg-white p-7 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold">1</div>
+                <h2 class="text-xl font-bold text-slate-800">Khởi tạo Khóa API (API Key)</h2>
+            </div>
+            <p class="text-slate-500 mb-6 text-sm leading-relaxed">Hệ thống yêu cầu xác thực Bearer Token để sử dụng tài nguyên. Việc cấp phát được đồng bộ hóa thông suốt qua cơ sở dữ liệu MongoDB hiệu năng cao.</p>
+            
+            <div class="flex flex-col sm:flex-row gap-3 items-center">
+                <button id="btn-generate" onclick="generateKey()" class="w-full sm:w-auto vincode-gradient hover:opacity-90 px-6 py-3.5 rounded-xl font-semibold text-white transition-all shadow-md active:scale-[0.98] flex justify-center items-center gap-2">
+                    <svg class="w-5 h-5 text-white/80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                    Tạo API Key
+                </button>
+                <div class="relative w-full">
+                    <input type="text" id="api-key-display" readonly placeholder="Mã xác thực của bạn..." class="w-full bg-slate-50 border border-slate-200 rounded-xl py-3.5 px-4 text-indigo-600 font-mono tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+            </div>
+        </div>
+
+        <!-- Testing Giả lập giao diện -->
+        <div class="bg-white p-7 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 flex-1 flex flex-col transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]" style="height: 600px;">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b border-slate-100 pb-5 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600 font-bold shrink-0">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-800">Playground Thử Nghiệm</h2>
+                </div>
+                <div class="flex items-center gap-2 w-full sm:w-auto p-1.5 bg-slate-50 rounded-lg border border-slate-200 focus-within:border-indigo-400 focus-within:ring-1 focus-within:ring-indigo-400 transition-all">
+                    <svg class="w-4 h-4 text-slate-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7a4 4 0 00-8 0v4h8z"></path></svg>
+                    <input type="password" id="active-api-key" placeholder="Nhập API Key vào đây..." class="w-full bg-transparent border-none text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-0 px-2 py-1">
+                </div>
+            </div>
+
+            <!-- Chat Container -->
+            <div id="chat-box" class="flex-1 overflow-y-auto pr-3 flex flex-col gap-5 mb-5 relative" style="scroll-behavior: smooth;">
+                <div id="sys-info" class="flex flex-col mb-2 text-center text-slate-400/80 text-sm mt-8 font-medium">
+                    <div class="loader mb-2 border-slate-300 border-t-indigo-500 mx-auto"></div>
+                    Đang thiết lập kết nối tới Cụm Xử Lý...
+                </div>
+            </div>
+
+            <!-- Input area -->
+            <div class="relative mt-auto pt-2">
+                <form id="chat-form" onsubmit="sendMessage(event)" class="relative flex items-center">
+                    <input type="text" id="chat-input" autocomplete="off" placeholder="Hỏi tui điều gì đó..." required class="w-full bg-slate-50 border border-slate-200 rounded-2xl py-4 pl-5 pr-32 text-slate-700 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all shadow-sm">
+                    <button type="submit" id="btn-send" class="absolute right-2 vincode-gradient hover:opacity-90 px-5 py-2.5 rounded-xl font-semibold text-white text-sm transition-all shadow-md active:scale-95 flex items-center gap-1">
+                        Gửi
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chatHistory = [];
+        let activeModel = "vincode-local-llm";
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const infoRes = await fetch('/api/info');
+                const infoData = await infoRes.json();
+                activeModel = infoData.model || "vincode-llm";
+                document.getElementById('sys-info').innerHTML = `
+                    <div class="text-emerald-500 mb-1">
+                        <svg class="w-6 h-6 mx-auto inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    Hệ thống máy chủ xử lý do <span class="text-indigo-500 font-semibold mx-1">Vincode</span> hỗ trợ đã sẵn sàng!<br/>
+                    <span class="text-xs text-slate-400 font-normal mt-1 block">Bảo mật bằng ${infoData.database} | Engine: ${activeModel}</span>
+                `;
+            } catch (e) {
+                document.getElementById('sys-info').innerText = "Vincode AI Gateway đã nạp giao diện tĩnh, chờ Backend phản hồi...";
+            }
+        });
+
+        async function generateKey() {
+            const btn = document.getElementById('btn-generate');
+            const display = document.getElementById('api-key-display');
+            const activeKey = document.getElementById('active-api-key');
+            
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<div class="loader mr-2"></div> Đang cấp phát...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/generate-key', { method: 'POST' });
+                const data = await res.json();
+                display.value = data.api_key;
+                activeKey.value = data.api_key; // Auto-fill
+                
+                navigator.clipboard.writeText(data.api_key);
+                btn.innerHTML = 'Đã Copy!';
+                btn.classList.add('bg-emerald-500');
+                btn.classList.remove('vincode-gradient');
+                
+                setTimeout(() => { 
+                    btn.innerHTML = originalContent; 
+                    btn.classList.remove('bg-emerald-500');
+                    btn.classList.add('vincode-gradient');
+                }, 2000);
+            } catch (err) {
+                alert('Lỗi tạo mã API. Phải chăng máy chủ Backend chưa chạy?');
+                btn.innerHTML = originalContent;
+            }
+            btn.disabled = false;
+        }
+
+        async function sendMessage(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('chat-input');
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            const apiKey = document.getElementById('active-api-key').value;
+            if(!apiKey) {
+                alert("Bạn chưa điền mã API Key bảo mật. Hãy tạo ở trên và điền xuống dưới.");
+                return;
+            }
+
+            // Xoá input
+            inputEl.value = '';
+
+            // Add UI for user msg
+            addMessageToUI('user', message);
+            chatHistory.push({ role: "user", content: message });
+
+            // Add placeholder for assistant
+            const msgId = "msg-" + Date.now();
+            addMessageToUI('assistant', '', msgId);
+            const contentEl = document.getElementById(msgId);
+            
+            // Set Loading state
+            const btn = document.getElementById('btn-send');
+            const bgOriginal = btn.innerHTML;
+            btn.innerHTML = '<div class="loader"></div>';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: activeModel,
+                        messages: chatHistory,
+                        stream: true
+                    })
+                });
+
+                if (response.status !== 200) {
+                    const result = await response.json();
+                    throw new Error(result.detail || "Server Error");
+                }
+
+                // Luồng SSE
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder("utf-8");
+                let assistantMsg = "";
+                
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    
+                    const chunkText = decoder.decode(value, { stream: true });
+                    const lines = chunkText.split("\n");
+                    
+                    for (const line of lines) {
+                        if (line.startsWith("data: ")) {
+                            const dataStr = line.replace("data: ", "").trim();
+                            if (dataStr === "[DONE]") {
+                                chatHistory.push({ role: "assistant", content: assistantMsg });
+                                break;
+                            }
+                            try {
+                                const parsed = JSON.parse(dataStr);
+                                const token = parsed.choices[0].delta.content || "";
+                                assistantMsg += token;
+                                
+                                contentEl.innerHTML = formatText(assistantMsg);
+                                scrollToBottom();
+                            } catch (e) {}
+                        }
+                    }
+                }
+            } catch (err) {
+                contentEl.innerHTML = `<span class="text-rose-500 font-medium">⚠️ Cảnh báo từ Hệ thống: ${err.message}</span>`;
+                chatHistory.pop(); 
+            } finally {
+                btn.innerHTML = bgOriginal;
+                btn.disabled = false;
+                inputEl.focus();
+            }
+        }
+
+        function formatText(text) {
+            return text
+                .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+                .replace(/\n/g, "<br>");
+        }
+
+        function addMessageToUI(role, content, targetId = null) {
+            const chatBox = document.getElementById('chat-box');
+            
+            // Xoá system info mặc định nếu có tin nhắn đầu tiên
+            const sysInfo = document.getElementById('sys-info');
+            if(sysInfo) sysInfo.style.display = 'none';
+
+            const wrapper = document.createElement('div');
+            const isUser = role === 'user';
+            
+            wrapper.className = `flex w-full ${isUser ? 'justify-end' : 'justify-start'}`;
+            
+            const bubble = document.createElement('div');
+            bubble.className = `max-w-[85%] rounded-3xl px-6 py-3.5 text-[15px] leading-relaxed transition-all ${isUser ? 'msg-user rounded-br-md ml-8' : 'msg-assistant rounded-bl-md mr-8'}`;
+            
+            if (targetId) {
+                bubble.id = targetId;
+                bubble.innerHTML = '<span class="text-slate-400 italic flex items-center gap-2"><div class="loader border-slate-300 border-t-indigo-500 w-4 h-4"></div> Đang phân tích...</span>';
+            } else {
+                bubble.innerHTML = formatText(content);
+            }
+            
+            wrapper.appendChild(bubble);
+            chatBox.appendChild(wrapper);
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const chatBox = document.getElementById('chat-box');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+    </script>
+</body>
+</html>
